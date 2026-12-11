@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkPulse HR | Next-Gen Employee Experience & HRMS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Space Mono (for Wireframe Mode) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Space Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Smooth transitions */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* =========================================================
+           Q1 WIREFRAME MODE OVERRIDES (Low-Fidelity Blueprint Look)
+           ========================================================= */
+        body.wireframe-mode {
+            font-family: 'Space Mono', monospace !important;
+            background-color: #ffffff !important;
+            color: #111827 !important;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        body.wireframe-mode * {
+            box-shadow: none !important;
+            background-image: none !important;
+        }
+
+        body.wireframe-mode .wf-card,
+        body.wireframe-mode aside,
+        body.wireframe-mode header,
+        body.wireframe-mode nav,
+        body.wireframe-mode input,
+        body.wireframe-mode select,
+        body.wireframe-mode textarea {
+            background-color: #ffffff !important;
+            border: 2px dashed #334155 !important;
+            color: #0f172a !important;
+            border-radius: 4px !important;
+        }
+
+        body.wireframe-mode .wf-btn {
+            background-color: #f1f5f9 !important;
+            border: 2px solid #0f172a !important;
+            color: #0f172a !important;
+            border-radius: 4px !important;
+        }
+
+        body.wireframe-mode .wf-badge,
+        body.wireframe-mode .wf-pill {
+            background-color: #e2e8f0 !important;
+            border: 1px solid #475569 !important;
+            color: #0f172a !important;
+            border-radius: 2px !important;
+        }
+
+        body.wireframe-mode .wf-progress-fill {
+            background-color: #475569 !important;
+        }
+
+        body.wireframe-mode img,
+        body.wireframe-mode .wf-avatar {
+            filter: grayscale(100%) contrast(120%);
+            border: 2px dashed #334155 !important;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-900">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- =====================================================================
+         SCREEN 1: LOGIN & REGISTRATION SCREEN
+         ===================================================================== -->
+    <div id="auth-screen" class="min-h-screen flex flex-col justify-center items-center p-4 sm:p-6 bg-gradient-to-br from-slate-900 via-brand-900 to-slate-900">
+        
+        <!-- Top Mode Toggle inside Auth Screen as well for CA-2 Q1/Q2 Screenshots -->
+        <div class="w-full max-w-4xl flex justify-between items-center mb-4">
+            <div class="flex items-center gap-2 text-white">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center font-bold text-lg shadow-lg wf-btn">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tight">WorkPulse <span class="text-brand-400">HR</span></span>
+            </div>
+            <button onclick="toggleWireframeMode()" class="wf-btn flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium border border-white/20 backdrop-blur-sm transition">
+                <i class="fa-solid fa-compass-drafting"></i>
+                <span class="mode-toggle-label">Mode: Full UI (Q2)</span>
+            </button>
+        </div>
+
+        <div class="wf-card w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-slate-200">
+            <!-- Left Value Proposition Panel (Solves HROne Pain Points) -->
+            <div class="md:col-span-5 bg-brand-600 p-6 sm:p-8 text-white flex flex-col justify-between wf-card">
+                <div>
+                    <span class="wf-pill inline-block px-3 py-1 rounded-full bg-brand-500/50 text-xs font-semibold tracking-wider uppercase mb-4 border border-brand-400/30">
+                        HRMM504 • Next-Gen HRMS
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight mb-3">
+                        Zero Clutter. Instant HR Approvals.
+                    </h1>
+                    <p class="text-brand-100 text-sm leading-relaxed mb-6">
+                        Built to eliminate legacy HRMS bottlenecks—no laggy GPS attendance, no lost leave requests, and 100% transparent KRA appraisals.
+                    </p>
+                    
+                    <div class="space-y-3 text-xs sm:text-sm">
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-emerald-300 mt-0.5"></i>
+                            <span><strong>Hybrid-Smart Punch:</strong> Seamless GPS + Web fallback without errors.</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-emerald-300 mt-0.5"></i>
+                            <span><strong>1-Click Leave & SLA:</strong> Instant manager routing with auto-status updates.</span>
+                        </div>
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-emerald-300 mt-0.5"></i>
+                            <span><strong>Live KRA & OneAI:</strong> Real-time appraisal tracking & instant HR bot.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 pt-4 border-t border-brand-500/40 text-xs text-brand-200">
+                    Designed for LPU HRMM504 CA-2 • Responsive Web & Mobile App
+                </div>
+            </div>
+
+            <!-- Right Form Panel -->
+            <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+                <!-- Tabs: Login vs Register -->
+                <div class="flex gap-2 p-1 bg-slate-100 rounded-xl mb-6 wf-card">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="wf-btn flex-1 py-2 text-sm font-semibold rounded-lg bg-white text-brand-600 shadow-sm transition">
+                        Sign In
+                    </button>
+                    <button id="tab-register" onclick="switchAuthTab('register')" class="wf-btn flex-1 py-2 text-sm font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition">
+                        Create Account
+                    </button>
+                </div>
+
+                <!-- Login Form -->
+                <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Work Email / Employee ID</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                            <input type="email" id="login-email" required value="bipul.kumar@workpulse.in" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-semibold text-slate-600 uppercase">Password</label>
+                            <span class="text-xs text-brand-600 font-medium cursor-pointer hover:underline" onclick="showToast('SSO / Magic Link sent to your work email!', 'info')">Use SSO / OTP</span>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                            <input type="password" id="login-password" required value="••••••••••••" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Select Workspace Role</label>
+                        <select id="login-role" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="Employee">Employee (Bipul Kumar - HR & People Ops)</option>
+                            <option value="HR Manager">HR Manager / Admin (Approval Privileges)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="wf-btn w-full py-3 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-md shadow-brand-500/20 transition flex items-center justify-center gap-2">
+                        <span>Launch Workspace</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+
+                    <!-- Instant 1-Click Demo Logins -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <p class="text-xs text-center text-slate-400 mb-2.5">Quick 1-Click Demo Access</p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <button type="button" onclick="quickDemoLogin('Employee')" class="wf-btn py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-user text-brand-600"></i> Employee View
+                            </button>
+                            <button type="button" onclick="quickDemoLogin('HR Manager')" class="wf-btn py-2 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-user-shield text-emerald-600"></i> HR Admin View
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <!-- Registration Form (Hidden by default) -->
+                <form id="register-form" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Full Name</label>
+                            <input type="text" id="reg-name" required placeholder="e.g. Bipul Kumar" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Department</label>
+                            <select id="reg-dept" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <option>Human Resources</option>
+                                <option>Product & Engineering</option>
+                                <option>Operations & Strategy</option>
+                                <option>Finance & Payroll</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Corporate Email</label>
+                        <input type="email" id="reg-email" required placeholder="name@company.com" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">Create Password</label>
+                        <input type="password" required placeholder="Minimum 8 characters" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <button type="submit" class="wf-btn w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl shadow-md transition">
+                        Complete Onboarding & Enter
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MAIN APP SHELL (SCREENS 2, 3, 4, 5)
+         ===================================================================== -->
+    <div id="app-shell" class="hidden min-h-screen flex flex-col md:flex-row">
+        
+        <!-- DESKTOP SIDEBAR NAVIGATION -->
+        <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
+            <!-- Brand Logo -->
+            <div class="h-16 flex items-center gap-3 px-6 border-b border-slate-100">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center font-bold shadow-sm wf-btn">
+                    <i class="fa-solid fa-bolt"></i>
+                </div>
+                <div>
+                    <span class="font-bold text-lg tracking-tight text-slate-900">WorkPulse <span class="text-brand-600">HR</span></span>
+                    <p class="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Enterprise Suite</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
+                <p class="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Core Modules</p>
+                
+                <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item wf-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 transition">
+                    <i class="fa-solid fa-grid-2 w-5 text-center"></i>
+                    <span>Dashboard</span>
+                </button>
+
+                <button onclick="navigateTo('profile')" data-nav="profile" class="nav-item wf-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-id-card w-5 text-center"></i>
+                    <span>Employee Profile</span>
+                </button>
+
+                <button onclick="navigateTo('performance')" data-nav="performance" class="nav-item wf-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <i class="fa-solid fa-chart-line w-5 text-center"></i>
+                    <span>Performance & KRAs</span>
+                </button>
+
+                <button onclick="navigateTo('communication')" data-nav="communication" class="nav-item wf-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3">
+                        <i class="fa-solid fa-comments w-5 text-center"></i>
+                        <span>Communication Hub</span>
+                    </div>
+                    <span class="wf-badge px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-600 rounded-full">2</span>
+                </button>
+
+                <div class="pt-4 mt-4 border-t border-slate-100">
+                    <p class="px-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">CA-2 Presentation</p>
+                    <button onclick="logoutToAuth()" class="wf-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-right-to-bracket w-5 text-center"></i>
+                        <span>Login / Reg Screen</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- User Footer Card -->
+            <div class="p-4 border-t border-slate-100">
+                <div class="wf-card flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/60">
+                    <div class="wf-avatar w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-sm shrink-0" id="sidebar-avatar">
+                        BK
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-slate-900 truncate" id="sidebar-name">Bipul Kumar</p>
+                        <p class="text-[11px] text-slate-500 truncate" id="sidebar-role">Employee • HR Ops</p>
+                    </div>
+                    <button onclick="logoutToAuth()" title="Sign Out" class="text-slate-400 hover:text-rose-600 p-1.5">
+                        <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT WRAPPER -->
+        <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-20 md:pb-6">
+            
+            <!-- TOP STICKY HEADER -->
+            <header class="sticky top-0 z-20 h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <!-- Mobile Logo -->
+                    <div class="md:hidden w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold text-sm wf-btn">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <div>
+                        <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Dashboard Overview</h2>
+                        <p id="page-subtitle" class="hidden sm:block text-xs text-slate-500">Friday, 11 Dec 2026 • Hybrid Shift (09:30 AM - 06:30 PM)</p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Wireframe Mode Toggle (Q1 vs Q2) + Quick Apply -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- CA-2 Wireframe vs UI Toggle -->
+                    <button onclick="toggleWireframeMode()" class="wf-btn flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold border border-slate-200 transition" title="Switch between Q1 Wireframe & Q2 High-Fidelity UI">
+                        <i class="fa-solid fa-compass-drafting text-brand-600"></i>
+                        <span class="mode-toggle-label">Mode: Full UI (Q2)</span>
+                    </button>
+
+                    <button onclick="openLeaveModal()" class="wf-btn flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="hidden sm:inline">Apply Leave</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- DYNAMIC CONTENT AREA -->
+            <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+
+                <!-- =========================================================
+                     VIEW 2: DASHBOARD SCREEN
+                     ========================================================= -->
+                <section id="view-dashboard" class="view-section space-y-6 animate-fade-in">
+                    
+                    <!-- Top Hero Row: Smart Attendance + Quick Metrics -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                        
+                        <!-- Smart Hybrid Punch Card (Fixes HROne Rigid GPS Issues) -->
+                        <div class="wf-card lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="wf-pill inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                        Smart Hybrid Sync Active
+                                    </span>
+                                    <span id="live-clock" class="text-xs font-mono font-bold text-slate-500">11:44:00 AM</span>
+                                </div>
+                                <h3 class="text-lg font-bold text-slate-900">Good Day, <span class="user-first-name">Bipul</span>!</h3>
+                                <p class="text-xs text-slate-500 mt-1">Auto-verified via Wi-Fi / Geo-Fence (Zero GPS lock delay).</p>
+                            </div>
+
+                            <div class="my-5 p-3.5 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between wf-card">
+                                <div>
+                                    <p class="text-[11px] font-semibold text-slate-400 uppercase">Current Status</p>
+                                    <p id="punch-status-text" class="text-sm font-bold text-slate-800 mt-0.5">Checked In at 09:28 AM</p>
+                                    <p class="text-[11px] text-emerald-600 font-medium mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>LPU Campus / Remote Verified</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[11px] font-semibold text-slate-400 uppercase">Logged Hrs</p>
+                                    <p id="logged-hours" class="text-base font-extrabold text-brand-600 mt-0.5">05h 16m</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <button id="punch-toggle-btn" onclick="togglePunch()" class="wf-btn py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                    <span>Web Check-Out</span>
+                                </button>
+                                <button onclick="showToast('Regularization request auto-routed to Manager (2-hr SLA).', 'success')" class="wf-btn py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                    <span>Regularize</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Leave Balances & Instant Status Grid -->
+                        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-4">
+                            <!-- Card 1 -->
+                            <div class="wf-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+                                <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-lg mb-3 wf-btn">
+                                    <i class="fa-solid fa-umbrella-beach"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Privilege Leave</p>
+                                    <div class="flex items-baseline gap-1.5 mt-1">
+                                        <span id="pl-balance" class="text-2xl font-extrabold text-slate-900">14.5</span>
+                                        <span class="text-xs text-slate-400">/ 18 Days</span>
+                                    </div>
+                                </div>
+                                <button onclick="openLeaveModal('Privilege Leave')" class="mt-3 text-left text-xs font-semibold text-brand-600 hover:underline">
+                                    Apply Now →
+                                </button>
+                            </div>
+
+                            <!-- Card 2 -->
+                            <div class="wf-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3 wf-btn">
+                                    <i class="fa-solid fa-heart-pulse"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">Sick / Wellness</p>
+                                    <div class="flex items-baseline gap-1.5 mt-1">
+                                        <span id="sl-balance" class="text-2xl font-extrabold text-slate-900">07.0</span>
+                                        <span class="text-xs text-slate-400">/ 08 Days</span>
+                                    </div>
+                                </div>
+                                <button onclick="openLeaveModal('Sick Leave')" class="mt-3 text-left text-xs font-semibold text-emerald-600 hover:underline">
+                                    Quick Claim →
+                                </button>
+                            </div>
+
+                            <!-- Card 3 -->
+                            <div class="wf-card col-span-2 sm:col-span-1 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3 wf-btn">
+                                    <i class="fa-solid fa-award"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-medium text-slate-500">KRA Score (Q4)</p>
+                                    <div class="flex items-baseline gap-1.5 mt-1">
+                                        <span class="text-2xl font-extrabold text-slate-900" id="dash-kra-score">88%</span>
+                                        <span class="text-xs text-emerald-600 font-semibold">+6% vs Q3</span>
+                                    </div>
+                                </div>
+                                <button onclick="navigateTo('performance')" class="mt-3 text-left text-xs font-semibold text-amber-600 hover:underline">
+                                    View Appraisal →
+                                </button>
+                            </div>
+
+                            <!-- Transparent Leave Tracker (Fixes HROne Black-Box Approvals) -->
+                            <div class="wf-card col-span-2 sm:col-span-3 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between mb-3">
+                                    <h4 class="text-sm font-bold text-slate-900">Recent Leave & Approval Pipeline</h4>
+                                    <span class="text-[11px] font-medium text-slate-400">Real-time SLA Tracking</span>
+                                </div>
+                                <div id="leave-requests-list" class="space-y-2.5">
+                                    <!-- Populated via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Row: Payroll Snapshot + Upcoming Holidays -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <!-- Instant Payslip & Tax Card -->
+                        <div class="wf-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h4 class="text-sm font-bold text-slate-900">Payroll & Reimbursement Snapshot</h4>
+                                    <p class="text-xs text-slate-500">November 2026 Cycle • Disbursed</p>
+                                </div>
+                                <button onclick="toggleSalaryVisibility()" class="wf-btn p-2 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 text-xs">
+                                    <i id="salary-eye-icon" class="fa-solid fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between mb-4 wf-card">
+                                <div>
+                                    <p class="text-xs text-slate-500">Net Take-Home Pay</p>
+                                    <p id="net-salary-display" class="text-xl font-extrabold text-slate-900 mt-0.5">₹ 78,450.00</p>
+                                </div>
+                                <span class="wf-badge px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">
+                                    <i class="fa-solid fa-check mr-1"></i>Credited
+                                </span>
+                            </div>
+                            <div class="flex gap-2.5">
+                                <button onclick="showToast('Downloading Nov_2026_Payslip_Bipul.pdf...', 'success')" class="wf-btn flex-1 py-2 px-3 rounded-xl bg-brand-50 text-brand-700 hover:bg-brand-100 text-xs font-semibold transition">
+                                    <i class="fa-solid fa-file-arrow-down mr-1.5"></i>Download Payslip
+                                </button>
+                                <button onclick="showToast('Tax declaration portal is open for FY 2026-27.', 'info')" class="wf-btn flex-1 py-2 px-3 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
+                                    Tax Proofs
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Holidays -->
+                        <div class="wf-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-sm font-bold text-slate-900">Upcoming Holidays (2026–27)</h4>
+                                <span class="text-xs font-semibold text-brand-600">Punjab / India Calendar</span>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 wf-card">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs flex flex-col items-center justify-center wf-btn">
+                                            <span>25</span><span>DEC</span>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-800">Christmas Day</p>
+                                            <p class="text-[11px] text-slate-500">Friday • Gazetted Holiday</p>
+                                        </div>
+                                    </div>
+                                    <span class="wf-badge text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">Long Weekend</span>
+                                </div>
+
+                                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 wf-card">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 font-bold text-xs flex flex-col items-center justify-center wf-btn">
+                                            <span>13</span><span>JAN</span>
+                                        </div>
+                                        <div>
+                                            <p class="text-xs font-bold text-slate-800">Lohri / Makar Sankranti</p>
+                                            <p class="text-[11px] text-slate-500">Wednesday • Regional Holiday</p>
+                                        </div>
+                                    </div>
+                                    <span class="wf-badge text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-slate-200 text-slate-600">Optional</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 3: EMPLOYEE PROFILE SCREEN
+                     ========================================================= -->
+                <section id="view-profile" class="view-section hidden space-y-6 animate-fade-in">
+                    <!-- Digital ID Banner -->
+                    <div class="wf-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="h-28 bg-gradient-to-r from-brand-700 via-brand-600 to-indigo-500 wf-card"></div>
+                        <div class="px-6 pb-6">
+                            <div class="flex flex-col sm:flex-row sm:items-end justify-between -mt-12 gap-4">
+                                <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                                    <div class="wf-avatar w-24 h-24 rounded-2xl bg-slate-900 text-white border-4 border-white shadow-md flex items-center justify-center text-3xl font-extrabold" id="profile-avatar-lg">
+                                        BK
+                                    </div>
+                                    <div>
+                                        <div class="flex items-center gap-2 flex-wrap">
+                                            <h3 class="text-xl font-extrabold text-slate-900" id="profile-full-name">Bipul Kumar</h3>
+                                            <span class="wf-badge px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Active Full-Time</span>
+                                        </div>
+                                        <p class="text-sm text-slate-500 font-medium" id="profile-designation">HR Business Partner & People Analytics Specialist</p>
+                                        <p class="text-xs text-slate-400 mt-0.5">Emp ID: <strong class="text-slate-700">WP-2026-0412</strong> • Reporting to: <strong class="text-slate-700">Dr. Ananya Sharma (VP - HR)</strong></p>
+                                    </div>
+                                </div>
+                                <button onclick="toggleEditProfile()" id="edit-profile-btn" class="wf-btn self-start sm:self-end px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                                    <i class="fa-solid fa-pen-to-square mr-1.5"></i>Edit Contact Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Details Grid -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Personal & Contact Info (Editable) -->
+                        <div class="wf-card lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                            <h4 class="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                <i class="fa-solid fa-address-card text-brand-600"></i>
+                                Personal & Employment Information
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                                <div class="p-3 rounded-xl bg-slate-50 wf-card">
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase">Official Email</label>
+                                    <p class="font-semibold text-slate-800 mt-1" id="prof-email">bipul.kumar@workpulse.in</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 wf-card">
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase">Phone Number</label>
+                                    <input type="text" id="prof-phone" disabled value="+91 98765-43210" class="w-full bg-transparent font-semibold text-slate-800 mt-1 focus:outline-none disabled:opacity-100">
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 wf-card">
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase">Base Location</label>
+                                    <input type="text" id="prof-location" disabled value="Phagwara / Jalandhar, Punjab" class="w-full bg-transparent font-semibold text-slate-800 mt-1 focus:outline-none disabled:opacity-100">
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 wf-card">
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase">Date of Joining</label>
+                                    <p class="font-semibold text-slate-800 mt-1">14 August 2024</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 wf-card">
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase">Qualification</label>
+                                    <p class="font-semibold text-slate-800 mt-1">MBA – Human Resource Management</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 wf-card">
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase">Emergency Contact</label>
+                                    <input type="text" id="prof-emergency" disabled value="R. K. Singh (+91 98111-22334)" class="w-full bg-transparent font-semibold text-slate-800 mt-1 focus:outline-none disabled:opacity-100">
+                                </div>
+                            </div>
+
+                            <!-- Skill Badges -->
+                            <div class="mt-6 pt-5 border-t border-slate-100">
+                                <p class="text-xs font-bold text-slate-400 uppercase mb-2.5">Verified Core Competencies</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="wf-pill px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700">HR Analytics</span>
+                                    <span class="wf-pill px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700">Organizational Behavior</span>
+                                    <span class="wf-pill px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700">Talent Acquisition</span>
+                                    <span class="wf-pill px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700">UX Research for HR</span>
+                                    <span class="wf-pill px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700">Performance OKRs</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Digital Document Vault -->
+                        <div class="wf-card bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h4 class="text-base font-bold text-slate-900 mb-1 flex items-center gap-2">
+                                    <i class="fa-solid fa-folder-open text-brand-600"></i>
+                                    Digital HR Vault
+                                </h4>
+                                <p class="text-xs text-slate-500 mb-4">1-Click verified compliance documents</p>
+
+                                <div class="space-y-3">
+                                    <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between hover:bg-slate-50 transition wf-card">
+                                        <div class="flex items-center gap-2.5">
+                                            <i class="fa-solid fa-file-pdf text-rose-500 text-lg"></i>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800">Appointment Letter</p>
+                                                <p class="text-[10px] text-emerald-600 font-semibold">Verified • PDF (420 KB)</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="showToast('Appointment_Letter_Signed.pdf downloaded.', 'success')" class="wf-btn p-2 rounded-lg text-slate-500 hover:text-brand-600">
+                                            <i class="fa-solid fa-download"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between hover:bg-slate-50 transition wf-card">
+                                        <div class="flex items-center gap-2.5">
+                                            <i class="fa-solid fa-file-shield text-brand-600 text-lg"></i>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800">PAN & KYC Compliance</p>
+                                                <p class="text-[10px] text-emerald-600 font-semibold">Verified • Encrypted</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="showToast('KYC verification badge is active.', 'info')" class="wf-btn p-2 rounded-lg text-slate-500 hover:text-brand-600">
+                                            <i class="fa-solid fa-eye"></i>
+                                        </button>
+                                    </div>
+
+                                    <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between hover:bg-slate-50 transition wf-card">
+                                        <div class="flex items-center gap-2.5">
+                                            <i class="fa-solid fa-file-contract text-amber-500 text-lg"></i>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800">Medical Insurance Card</p>
+                                                <p class="text-[10px] text-slate-500">Coverage: ₹ 5,00,000</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="showToast('E-Health Card downloaded.', 'success')" class="wf-btn p-2 rounded-lg text-slate-500 hover:text-brand-600">
+                                            <i class="fa-solid fa-download"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button onclick="showToast('Document upload portal ready (PDF/JPG max 5MB).', 'info')" class="wf-btn mt-5 w-full py-2.5 rounded-xl border border-dashed border-brand-400 text-brand-700 bg-brand-50/50 hover:bg-brand-50 text-xs font-semibold transition">
+                                <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>Upload New Document
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 4: PERFORMANCE REVIEW INTERFACE
+                     ========================================================= -->
+                <section id="view-performance" class="view-section hidden space-y-6 animate-fade-in">
+                    
+                    <!-- Transparent Appraisal Stage Stepper (Fixes Unclear Appraisal Status) -->
+                    <div class="wf-card bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Q4 FY26 Performance Appraisal Cycle</h3>
+                                <p class="text-xs text-slate-500">100% Transparent Milestone & Calibration Tracker</p>
+                            </div>
+                            <span class="wf-pill self-start sm:self-auto px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-700 border border-brand-200">
+                                Overall KRA Achievement: <span id="overall-kra-badge">88%</span>
+                            </span>
+                        </div>
+
+                        <!-- 4-Step Progress Tracker -->
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 wf-card">
+                                <div class="flex items-center justify-between font-bold mb-1">
+                                    <span>1. Goal Setting</span>
+                                    <i class="fa-solid fa-circle-check text-emerald-600"></i>
+                                </div>
+                                <p class="text-[11px] text-emerald-700">Approved by Manager</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-brand-50 border border-brand-300 text-brand-900 wf-card">
+                                <div class="flex items-center justify-between font-bold mb-1">
+                                    <span>2. Self-Review</span>
+                                    <i class="fa-solid fa-spinner fa-spin text-brand-600"></i>
+                                </div>
+                                <p class="text-[11px] text-brand-700">In Progress (Due 15 Dec)</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 wf-card">
+                                <div class="flex items-center justify-between font-bold mb-1">
+                                    <span>3. 360° Peer Sync</span>
+                                    <i class="fa-regular fa-clock"></i>
+                                </div>
+                                <p class="text-[11px]">2 of 3 Peers Submitted</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 wf-card">
+                                <div class="flex items-center justify-between font-bold mb-1">
+                                    <span>4. Final Rating</span>
+                                    <i class="fa-solid fa-lock"></i>
+                                </div>
+                                <p class="text-[11px]">Scheduled 22 Dec</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive KRAs & Self-Appraisal Submission -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        <!-- Left: Interactive KRA Sliders -->
+                        <div class="wf-card lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-base font-bold text-slate-900">Key Result Areas (KRAs) — Interactive Update</h4>
+                                <span class="text-xs text-slate-400">Drag sliders to update progress</span>
+                            </div>
+
+                            <!-- KRA 1 -->
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-2 wf-card">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <span class="wf-badge text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-brand-100 text-brand-700">Weightage: 40%</span>
+                                        <h5 class="text-sm font-bold text-slate-800 mt-1">Reduce Employee Onboarding Turnaround Time</h5>
+                                        <p class="text-xs text-slate-500">Target: Cut onboarding paperwork from 5 days to 24 hours.</p>
+                                    </div>
+                                    <span id="kra1-val" class="text-sm font-extrabold text-brand-600">92%</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="92" oninput="updateKraProgress(1, this.value)" class="w-full accent-brand-600 cursor-pointer">
+                            </div>
+
+                            <!-- KRA 2 -->
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-2 wf-card">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <span class="wf-badge text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Weightage: 35%</span>
+                                        <h5 class="text-sm font-bold text-slate-800 mt-1">Monthly Employee Engagement & Pulse Survey</h5>
+                                        <p class="text-xs text-slate-500">Target: Maintain >85% participation across all departments.</p>
+                                    </div>
+                                    <span id="kra2-val" class="text-sm font-extrabold text-emerald-600">86%</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="86" oninput="updateKraProgress(2, this.value)" class="w-full accent-emerald-600 cursor-pointer">
+                            </div>
+
+                            <!-- KRA 3 -->
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-2 wf-card">
+                                <div class="flex justify-between items-start gap-2">
+                                    <div>
+                                        <span class="wf-badge text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-700">Weightage: 25%</span>
+                                        <h5 class="text-sm font-bold text-slate-800 mt-1">HR Policy Automation & Knowledge Base</h5>
+                                        <p class="text-xs text-slate-500">Target: Digitize 15 core HR SOPs into OneAI Assistant.</p>
+                                    </div>
+                                    <span id="kra3-val" class="text-sm font-extrabold text-amber-600">85%</span>
+                                </div>
+                                <input type="range" min="0" max="100" value="85" oninput="updateKraProgress(3, this.value)" class="w-full accent-amber-600 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- Right: Self-Assessment & 360 Feedback Form -->
+                        <div class="wf-card lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <form onsubmit="submitAppraisal(event)" class="space-y-4">
+                                <h4 class="text-base font-bold text-slate-900">Self-Appraisal & 360° Reflection</h4>
+                                
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Self-Rating (1 to 5 Stars)</label>
+                                    <div class="flex items-center gap-2" id="star-rating-group">
+                                        <button type="button" onclick="setStarRating(1)" class="star-btn text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+                                        <button type="button" onclick="setStarRating(2)" class="star-btn text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+                                        <button type="button" onclick="setStarRating(3)" class="star-btn text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+                                        <button type="button" onclick="setStarRating(4)" class="star-btn text-2xl text-amber-400"><i class="fa-solid fa-star"></i></button>
+                                        <button type="button" onclick="setStarRating(5)" class="star-btn text-2xl text-slate-300"><i class="fa-solid fa-star"></i></button>
+                                        <span id="star-label" class="text-xs font-bold text-slate-700 ml-2">4.0 / 5.0 (Exceeds Expectations)</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Key Achievements Summary</label>
+                                    <textarea rows="3" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">Redesigned internal HR workflows with WorkPulse UX, improving leave approval turnaround by 65% and boosting survey response rates.</textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Peer Kudos (360° Nomination)</label>
+                                    <select class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                        <option>Rohan Verma (Product Design) — Collaborated on UI</option>
+                                        <option>Sneha Kapoor (Talent Ops) — Onboarding Drive</option>
+                                        <option>Amitabh Roy (Tech Lead) — API Integration</option>
+                                    </select>
+                                </div>
+
+                                <button type="submit" class="wf-btn w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl shadow-sm transition">
+                                    Submit Self-Appraisal to Manager
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     VIEW 5: COMMUNICATION & ENGAGEMENT HUB
+                     ========================================================= -->
+                <section id="view-communication" class="view-section hidden space-y-6 animate-fade-in">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                        
+                        <!-- Left Column: Company Feed & Live Pulse Polls (7 Cols) -->
+                        <div class="lg:col-span-7 space-y-5">
+                            
+                            <!-- Post Announcement Box -->
+                            <div class="wf-card bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+                                <div class="flex gap-3">
+                                    <div class="wf-avatar w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center text-sm shrink-0">BK</div>
+                                    <div class="flex-1">
+                                        <input type="text" id="new-post-input" placeholder="Share a team update, kudos, or HR announcement..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                        <div class="flex justify-between items-center mt-2.5">
+                                            <div class="flex gap-2 text-xs text-slate-500">
+                                                <span class="px-2 py-1 rounded bg-slate-100"><i class="fa-solid fa-bullhorn text-brand-600 mr-1"></i>Announcement</span>
+                                                <span class="px-2 py-1 rounded bg-slate-100"><i class="fa-solid fa-trophy text-amber-500 mr-1"></i>Kudos</span>
+                                            </div>
+                                            <button onclick="publishAnnouncement()" class="wf-btn px-4 py-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold rounded-xl transition">
+                                                Post Update
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Interactive Pulse Poll Card -->
+                            <div class="wf-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="wf-badge px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700">Live Employee Pulse Poll</span>
+                                    <span class="text-xs text-slate-400">Ends Today • 142 Votes</span>
+                                </div>
+                                <h4 class="text-sm font-bold text-slate-900 mb-3">Which engagement initiative should HR prioritize for Q1 2027?</h4>
+                                
+                                <div class="space-y-2.5" id="poll-options">
+                                    <button onclick="castPollVote(0)" class="wf-btn w-full text-left p-3 rounded-xl border border-slate-200 hover:border-brand-400 relative overflow-hidden transition">
+                                        <div id="poll-bar-0" class="wf-progress-fill absolute inset-y-0 left-0 bg-brand-50 transition-all duration-500" style="width: 54%"></div>
+                                        <div class="relative flex justify-between text-xs font-semibold">
+                                            <span>Flexible Friday Work-From-Anywhere</span>
+                                            <span id="poll-pct-0" class="text-brand-700">54%</span>
+                                        </div>
+                                    </button>
+
+                                    <button onclick="castPollVote(1)" class="wf-btn w-full text-left p-3 rounded-xl border border-slate-200 hover:border-brand-400 relative overflow-hidden transition">
+                                        <div id="poll-bar-1" class="wf-progress-fill absolute inset-y-0 left-0 bg-slate-100 transition-all duration-500" style="width: 31%"></div>
+                                        <div class="relative flex justify-between text-xs font-semibold">
+                                            <span>Annual Certification & Upskilling Stipend</span>
+                                            <span id="poll-pct-1" class="text-slate-700">31%</span>
+                                        </div>
+                                    </button>
+
+                                    <button onclick="castPollVote(2)" class="wf-btn w-full text-left p-3 rounded-xl border border-slate-200 hover:border-brand-400 relative overflow-hidden transition">
+                                        <div id="poll-bar-2" class="wf-progress-fill absolute inset-y-0 left-0 bg-slate-100 transition-all duration-500" style="width: 15%"></div>
+                                        <div class="relative flex justify-between text-xs font-semibold">
+                                            <span>Quarterly Team Offsite & Wellness Retreat</span>
+                                            <span id="poll-pct-2" class="text-slate-700">15%</span>
+                                        </div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Announcements Feed -->
+                            <div id="announcements-feed" class="space-y-4">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Right Column: OneAI Smart HR Assistant + Team Directory (5 Cols) -->
+                        <div class="lg:col-span-5 space-y-5">
+                            
+                            <!-- OneAI Conversational HR Bot -->
+                            <div class="wf-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col h-[380px]">
+                                <div class="p-4 bg-slate-900 text-white flex items-center justify-between wf-card">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center text-sm wf-btn">
+                                            <i class="fa-solid fa-robot"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="text-xs font-bold">OneAI HR Copilot</h4>
+                                            <p class="text-[10px] text-emerald-400">● Instant Policy & Leave Bot</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] px-2 py-0.5 rounded bg-white/10">24/7 Active</span>
+                                </div>
+
+                                <!-- Chat Messages -->
+                                <div id="ai-chat-box" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50 text-xs">
+                                    <div class="flex gap-2">
+                                        <div class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-[10px] shrink-0">AI</div>
+                                        <div class="wf-card bg-white p-3 rounded-2xl rounded-tl-none border border-slate-200 text-slate-700 max-w-[85%]">
+                                            Hi <strong>Bipul</strong>! Ask me about your leave balance, holiday list, payslip, or appraisal deadline.
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Quick Prompts -->
+                                <div class="px-3 py-2 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto">
+                                    <button onclick="sendQuickAiPrompt('Check leave balance')" class="wf-btn shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 text-[11px] font-medium text-slate-700">Leave balance?</button>
+                                    <button onclick="sendQuickAiPrompt('Next holiday')" class="wf-btn shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 text-[11px] font-medium text-slate-700">Next holiday?</button>
+                                    <button onclick="sendQuickAiPrompt('WFH policy')" class="wf-btn shrink-0 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-brand-50 text-[11px] font-medium text-slate-700">WFH policy</button>
+                                </div>
+
+                                <!-- Chat Input -->
+                                <form onsubmit="handleAiChat(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+                                    <input type="text" id="ai-input" placeholder="Ask OneAI anything..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <button type="submit" class="wf-btn px-3.5 py-2 bg-brand-600 text-white rounded-xl text-xs font-semibold">
+                                        <i class="fa-solid fa-paper-plane"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Quick Team Directory -->
+                            <div class="wf-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                                <h4 class="text-sm font-bold text-slate-900 mb-3">Team Directory (Instant Ping)</h4>
+                                <div class="space-y-2.5">
+                                    <div class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="wf-avatar w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs flex items-center justify-center">AS</div>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800">Dr. Ananya Sharma</p>
+                                                <p class="text-[10px] text-slate-500">VP - Human Resources • Online</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="showToast('Quick ping sent to Dr. Ananya Sharma!', 'info')" class="wf-btn px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-semibold">Ping</button>
+                                    </div>
+
+                                    <div class="flex items-center justify-between p-2 rounded-xl hover:bg-slate-50">
+                                        <div class="flex items-center gap-2.5">
+                                            <div class="wf-avatar w-8 h-8 rounded-full bg-amber-100 text-amber-700 font-bold text-xs flex items-center justify-center">RV</div>
+                                            <div>
+                                                <p class="text-xs font-bold text-slate-800">Rohan Verma</p>
+                                                <p class="text-[10px] text-slate-500">Lead UX Designer • In Meeting</p>
+                                            </div>
+                                        </div>
+                                        <button onclick="showToast('Quick ping sent to Rohan Verma!', 'info')" class="wf-btn px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-[11px] font-semibold">Ping</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+
+        <!-- MOBILE BOTTOM NAVIGATION BAR (Responsive Mobile View) -->
+        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-5 h-16 px-1">
+            <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-item flex flex-col items-center justify-center gap-1 text-brand-600 text-[10px] font-bold">
+                <i class="fa-solid fa-grid-2 text-base"></i>
+                <span>Home</span>
+            </button>
+            <button onclick="navigateTo('profile')" data-nav="profile" class="nav-item flex flex-col items-center justify-center gap-1 text-slate-500 text-[10px] font-medium">
+                <i class="fa-solid fa-id-card text-base"></i>
+                <span>Profile</span>
+            </button>
+            <button onclick="navigateTo('performance')" data-nav="performance" class="nav-item flex flex-col items-center justify-center gap-1 text-slate-500 text-[10px] font-medium">
+                <i class="fa-solid fa-chart-line text-base"></i>
+                <span>KRAs</span>
+            </button>
+            <button onclick="navigateTo('communication')" data-nav="communication" class="nav-item flex flex-col items-center justify-center gap-1 text-slate-500 text-[10px] font-medium">
+                <i class="fa-solid fa-comments text-base"></i>
+                <span>Hub</span>
+            </button>
+            <button onclick="logoutToAuth()" class="flex flex-col items-center justify-center gap-1 text-slate-500 text-[10px] font-medium">
+                <i class="fa-solid fa-right-to-bracket text-base"></i>
+                <span>Auth</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- =====================================================================
+         1-CLICK LEAVE APPLICATION MODAL
+         ===================================================================== -->
+    <div id="leave-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="wf-card bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="text-base font-bold text-slate-900">Instant Leave Application</h3>
+                <button onclick="closeLeaveModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="submitLeaveRequest(event)" class="mt-4 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Leave Category</label>
+                    <select id="leave-type-select" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="Privilege Leave">Privilege Leave (14.5 available)</option>
+                        <option value="Sick Leave">Sick / Medical Leave (7.0 available)</option>
+                        <option value="Work From Home">Hybrid Work-From-Home</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">From Date</label>
+                        <input type="date" id="leave-from" required value="2026-12-18" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Days</label>
+                        <input type="number" id="leave-days" step="0.5" min="0.5" max="10" value="1" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Reason (Optional for Sick Leave)</label>
+                    <input type="text" id="leave-reason" placeholder="e.g. Family function / Personal work" required class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs">
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="closeLeaveModal()" class="wf-btn flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600">Cancel</button>
+                    <button type="submit" class="wf-btn flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm">Submit & Auto-Notify</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         APPLICATION JAVASCRIPT LOGIC
+         ===================================================================== -->
+    <script>
+        // Application State
+        const state = {
+            user: {
+                name: 'Bipul Kumar',
+                email: 'bipul.kumar@workpulse.in',
+                role: 'Employee',
+                dept: 'HR & People Ops'
+            },
+            isWireframe: false,
+            isPunchedIn: true,
+            salaryVisible: true,
+            plBalance: 14.5,
+            slBalance: 7.0,
+            isEditingProfile: false,
+            kras: [92, 86, 85],
+            pollVotes: [77, 44, 21],
+            hasVotedPoll: false,
+            leaveRequests: [
+                { id: 'LR-104', type: 'Privilege Leave', dates: '24 Dec 2026 (1 Day)', status: 'Approved', approver: 'Dr. Ananya Sharma (Auto-SLA 14m)' },
+                { id: 'LR-101', type: 'Work From Home', dates: '04 Dec 2026 (1 Day)', status: 'Approved', approver: 'Dr. Ananya Sharma' }
+            ],
+            announcements: [
+                {
+                    author: 'Dr. Ananya Sharma',
+                    role: 'VP - Human Resources',
+                    avatar: 'AS',
+                    time: '2 hours ago',
+                    tag: 'Policy Upgrade',
+                    content: 'We have upgraded to WorkPulse HR! Say goodbye to clunky attendance logs—your hybrid check-ins and 1-click leave approvals are now live with a 2-hour manager SLA.',
+                    likes: 34,
+                    liked: false
+                },
+                {
+                    author: 'Rohan Verma',
+                    role: 'Product Design Lead',
+                    avatar: 'RV',
+                    time: 'Yesterday',
+                    tag: 'Kudos',
+                    content: 'Big shoutout to @Bipul Kumar for streamlining the Q4 KRA templates and conducting UX feedback sessions with all department leads!',
+                    likes: 28,
+                    liked: true
+                }
+            ]
+        };
+
+        // Initialize UI on load
+        window.onload = function() {
+            renderLeaveRequests();
+            renderAnnouncements();
+            startLiveClock();
+        };
+
+        // 1. Live Clock
+        function startLiveClock() {
+            setInterval(() => {
+                const now = new Date();
+                const el = document.getElementById('live-clock');
+                if (el) el.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }, 1000);
+        }
+
+        // 2. Toggle Q1 Wireframe Mode vs Q2 High-Fidelity UI Mode
+        function toggleWireframeMode() {
+            state.isWireframe = !state.isWireframe;
+            document.body.classList.toggle('wireframe-mode', state.isWireframe);
+            
+            const labels = document.querySelectorAll('.mode-toggle-label');
+            labels.forEach(lbl => {
+                lbl.textContent = state.isWireframe ? 'Mode: Wireframe (Q1)' : 'Mode: Full UI (Q2)';
+            });
+
+            showToast(
+                state.isWireframe 
+                    ? 'Switched to Q1 Low-Fidelity Wireframe Blueprint Mode!' 
+                    : 'Switched to Q2 High-Fidelity Corporate UI Mode!',
+                'info'
+            );
+        }
+
+        // 3. Auth Screen Handlers
+        function switchAuthTab(tab) {
+            const loginForm = document.getElementById('login-form');
+            const regForm = document.getElementById('register-form');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.classList.add('bg-white', 'text-brand-600', 'shadow-sm');
+                tabReg.classList.remove('bg-white', 'text-brand-600', 'shadow-sm');
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.classList.add('bg-white', 'text-brand-600', 'shadow-sm');
+                tabLogin.classList.remove('bg-white', 'text-brand-600', 'shadow-sm');
+            }
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const role = document.getElementById('login-role').value;
+            const email = document.getElementById('login-email').value;
+            state.user.role = role;
+            state.user.email = email;
+            enterWorkspace();
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value || 'Bipul Kumar';
+            const dept = document.getElementById('reg-dept').value;
+            const email = document.getElementById('reg-email').value;
+            state.user.name = name;
+            state.user.dept = dept;
+            state.user.email = email;
+            state.user.role = 'Employee';
+            enterWorkspace();
+            showToast(`Welcome aboard, ${name}! Digital Employee ID generated.`, 'success');
+        }
+
+        function quickDemoLogin(role) {
+            state.user.role = role;
+            state.user.name = role === 'HR Manager' ? 'Dr. Ananya Sharma' : 'Bipul Kumar';
+            enterWorkspace();
+        }
+
+        function enterWorkspace() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            // Update User Info across UI
+            const initials = state.user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            document.getElementById('sidebar-avatar').textContent = initials;
+            document.getElementById('profile-avatar-lg').textContent = initials;
+            document.getElementById('sidebar-name').textContent = state.user.name;
+            document.getElementById('profile-full-name').textContent = state.user.name;
+            document.getElementById('sidebar-role').textContent = `${state.user.role} • ${state.user.dept}`;
+            document.querySelectorAll('.user-first-name').forEach(el => el.textContent = state.user.name.split(' ')[0]);
+
+            navigateTo('dashboard');
+            showToast(`Logged in as ${state.user.name} (${state.user.role})`, 'success');
+        }
+
+        function logoutToAuth() {
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+
+        // 4. Multi-Screen Navigation
+        function navigateTo(viewName) {
+            // Hide all sections
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            // Show target section
+            const target = document.getElementById(`view-${viewName}`);
+            if (target) target.classList.remove('hidden');
+
+            // Update Title
+            const titles = {
+                dashboard: ['Dashboard Overview', 'Friday, 11 Dec 2026 • Hybrid Shift (09:30 AM - 06:30 PM)'],
+                profile: ['Digital Employee Profile', 'Verified Personnel Record & Compliance Vault'],
+                performance: ['Performance & KRA Tracker', 'Q4 FY26 Transparent Appraisal & 360° Feedback'],
+                communication: ['Communication & Engagement Hub', 'Announcements, Live Pulse Polls & OneAI Copilot']
+            };
+            if (titles[viewName]) {
+                document.getElementById('page-title').textContent = titles[viewName][0];
+                document.getElementById('page-subtitle').textContent = titles[viewName][1];
+            }
+
+            // Update Active Nav States (Desktop & Mobile)
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                const isTarget = btn.getAttribute('data-nav') === viewName;
+                if (isTarget) {
+                    btn.classList.add('bg-brand-50', 'text-brand-700', 'font-bold');
+                    btn.classList.remove('text-slate-600', 'text-slate-500');
+                } else {
+                    btn.classList.remove('bg-brand-50', 'text-brand-700', 'font-bold');
+                    btn.classList.add('text-slate-600');
+                }
+            });
+        }
+
+        // 5. Smart Attendance Toggle
+        function togglePunch() {
+            state.isPunchedIn = !state.isPunchedIn;
+            const btn = document.getElementById('punch-toggle-btn');
+            const statusText = document.getElementById('punch-status-text');
+            const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (state.isPunchedIn) {
+                btn.className = 'wf-btn py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2';
+                btn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i><span>Web Check-Out</span>';
+                statusText.textContent = `Checked In at ${nowTime}`;
+                showToast('Hybrid Check-In synced successfully!', 'success');
+            } else {
+                btn.className = 'wf-btn py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2';
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i><span>Web Check-In</span>';
+                statusText.textContent = `Checked Out at ${nowTime}`;
+                showToast('Shift logged & synced! Have a great evening.', 'info');
+            }
+        }
+
+        // 6. Salary Privacy Toggle
+        function toggleSalaryVisibility() {
+            state.salaryVisible = !state.salaryVisible;
+            document.getElementById('net-salary-display').textContent = state.salaryVisible ? '₹ 78,450.00' : '₹ ••••••••';
+            document.getElementById('salary-eye-icon').className = state.salaryVisible ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+        }
+
+        // 7. Leave Modal & Instant Pipeline
+        function openLeaveModal(defaultType) {
+            if (defaultType) {
+                document.getElementById('leave-type-select').value = defaultType;
+            }
+            document.getElementById('leave-modal').classList.remove('hidden');
+        }
+
+        function closeLeaveModal() {
+            document.getElementById('leave-modal').classList.add('hidden');
+        }
+
+        function submitLeaveRequest(e) {
+            e.preventDefault();
+            const type = document.getElementById('leave-type-select').value;
+            const date = document.getElementById('leave-from').value;
+            const days = parseFloat(document.getElementById('leave-days').value);
+
+            // Deduct balance if applicable
+            if (type === 'Privilege Leave') {
+                state.plBalance = Math.max(0, state.plBalance - days);
+                document.getElementById('pl-balance').textContent = state.plBalance.toFixed(1);
+            } else if (type === 'Sick Leave') {
+                state.slBalance = Math.max(0, state.slBalance - days);
+                document.getElementById('sl-balance').textContent = state.slBalance.toFixed(1);
+            }
+
+            state.leaveRequests.unshift({
+                id: 'LR-' + Math.floor(105 + Math.random() * 90),
+                type: type,
+                dates: `${date} (${days} Day${days > 1 ? 's' : ''})`,
+                status: state.user.role === 'HR Manager' ? 'Approved' : 'In SLA Review',
+                approver: state.user.role === 'HR Manager' ? 'Self-Approved (Admin)' : 'Routed to Dr. Ananya (2h SLA)'
+            });
+
+            renderLeaveRequests();
+            closeLeaveModal();
+            showToast(`${type} submitted! Instant notification sent to manager.`, 'success');
+        }
+
+        function renderLeaveRequests() {
+            const container = document.getElementById('leave-requests-list');
+            container.innerHTML = state.leaveRequests.map(req => {
+                const isApproved = req.status === 'Approved';
+                const badgeClass = isApproved ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 wf-card">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-800">${req.type}</span>
+                                <span class="text-[11px] text-slate-400">• ${req.dates}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${req.approver}</p>
+                        </div>
+                        <span class="wf-badge self-start sm:self-center px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">
+                            ${req.status}
+                        </span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 8. Editable Profile Toggle
+        function toggleEditProfile() {
+            state.isEditingProfile = !state.isEditingProfile;
+            const fields = ['prof-phone', 'prof-location', 'prof-emergency'];
+            const btn = document.getElementById('edit-profile-btn');
+
+            fields.forEach(id => {
+                const input = document.getElementById(id);
+                input.disabled = !state.isEditingProfile;
+                if (state.isEditingProfile) {
+                    input.classList.add('bg-white', 'px-2', 'py-1', 'rounded', 'border', 'border-brand-400');
+                } else {
+                    input.classList.remove('bg-white', 'px-2', 'py-1', 'rounded', 'border', 'border-brand-400');
+                }
+            });
+
+            if (state.isEditingProfile) {
+                btn.innerHTML = '<i class="fa-solid fa-check mr-1.5"></i>Save Changes';
+                btn.classList.replace('bg-brand-600', 'bg-emerald-600');
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-pen-to-square mr-1.5"></i>Edit Contact Info';
+                btn.classList.replace('bg-emerald-600', 'bg-brand-600');
+                showToast('Employee profile updated & synced with HR records.', 'success');
+            }
+        }
+
+        // 9. Performance KRA Sliders & Star Rating
+        function updateKraProgress(index, val) {
+            state.kras[index - 1] = parseInt(val);
+            document.getElementById(`kra${index}-val`).textContent = `${val}%`;
+            
+            // Weighted calculation: 40%, 35%, 25%
+            const weighted = Math.round((state.kras[0] * 0.4) + (state.kras[1] * 0.35) + (state.kras[2] * 0.25));
+            document.getElementById('overall-kra-badge').textContent = `${weighted}%`;
+            document.getElementById('dash-kra-score').textContent = `${weighted}%`;
+        }
+
+        function setStarRating(stars) {
+            const buttons = document.querySelectorAll('.star-btn');
+            buttons.forEach((btn, idx) => {
+                if (idx < stars) {
+                    btn.classList.remove('text-slate-300');
+                    btn.classList.add('text-amber-400');
+                } else {
+                    btn.classList.remove('text-amber-400');
+                    btn.classList.add('text-slate-300');
+                }
+            });
+            const labels = ['Needs Improvement', 'Developing', 'Meets Expectations', 'Exceeds Expectations', 'Outstanding Role Model'];
+            document.getElementById('star-label').textContent = `${stars}.0 / 5.0 (${labels[stars - 1]})`;
+        }
+
+        function submitAppraisal(e) {
+            e.preventDefault();
+            showToast('Q4 Self-Appraisal & 360° Nomination submitted to VP-HR!', 'success');
+        }
+
+        // 10. Communication Hub: Polls, Feed & OneAI Bot
+        function castPollVote(optionIdx) {
+            if (!state.hasVotedPoll) {
+                state.pollVotes[optionIdx] += 1;
+                state.hasVotedPoll = true;
+            }
+            const total = state.pollVotes.reduce((a, b) => a + b, 0);
+            state.pollVotes.forEach((v, i) => {
+                const pct = Math.round((v / total) * 100);
+                document.getElementById(`poll-bar-${i}`).style.width = `${pct}%`;
+                document.getElementById(`poll-pct-${i}`).textContent = `${pct}%`;
+            });
+            showToast('Your pulse vote has been recorded anonymously!', 'success');
+        }
+
+        function publishAnnouncement() {
+            const input = document.getElementById('new-post-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const initials = state.user.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+            state.announcements.unshift({
+                author: state.user.name,
+                role: `${state.user.role} • ${state.user.dept}`,
+                avatar: initials,
+                time: 'Just now',
+                tag: 'Team Update',
+                content: text,
+                likes: 1,
+                liked: true
+            });
+            input.value = '';
+            renderAnnouncements();
+            showToast('Announcement broadcasted to company feed!', 'success');
+        }
+
+        function toggleLikePost(index) {
+            const post = state.announcements[index];
+            post.liked = !post.liked;
+            post.likes += post.liked ? 1 : -1;
+            renderAnnouncements();
+        }
+
+        function renderAnnouncements() {
+            const feed = document.getElementById('announcements-feed');
+            feed.innerHTML = state.announcements.map((post, idx) => `
+                <div class="wf-card bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="wf-avatar w-9 h-9 rounded-xl bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center">${post.avatar}</div>
+                            <div>
+                                <p class="text-xs font-bold text-slate-900">${post.author}</p>
+                                <p class="text-[11px] text-slate-400">${post.role} • ${post.time}</p>
+                            </div>
+                        </div>
+                        <span class="wf-badge px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">${post.tag}</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mb-3">${post.content}</p>
+                    <div class="pt-2.5 border-t border-slate-100 flex items-center gap-4 text-xs">
+                        <button onclick="toggleLikePost(${idx})" class="flex items-center gap-1.5 font-semibold ${post.liked ? 'text-rose-600' : 'text-slate-500 hover:text-slate-800'}">
+                            <i class="fa-${post.liked ? 'solid' : 'regular'} fa-heart"></i>
+                            <span>${post.likes} Appreciations</span>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // OneAI Chat Bot
+        function sendQuickAiPrompt(text) {
+            document.getElementById('ai-input').value = text;
+            handleAiChat(new Event('submit'));
+        }
+
+        function handleAiChat(e) {
+            e.preventDefault();
+            const input = document.getElementById('ai-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const chatBox = document.getElementById('ai-chat-box');
+            // User bubble
+            chatBox.innerHTML += `
+                <div class="flex justify-end">
+                    <div class="wf-btn bg-brand-600 text-white p-3 rounded-2xl rounded-tr-none max-w-[85%]">
+                        ${msg}
+                    </div>
+                </div>
+            `;
+            input.value = '';
+
+            // Bot response logic
+            const lower = msg.toLowerCase();
+            let reply = "I've logged your query! You can also apply leaves directly from the top-right 'Apply Leave' button.";
+            if (lower.includes('leave') || lower.includes('balance')) {
+                reply = `You currently have <strong>${state.plBalance} Privilege Leaves</strong> and <strong>${state.slBalance} Sick Leaves</strong> available.`;
+            } else if (lower.includes('holiday')) {
+                reply = "Your next gazetted holiday is <strong>Christmas Day on Friday, 25 Dec 2026</strong> (Long Weekend!).";
+            } else if (lower.includes('wfh') || lower.includes('policy')) {
+                reply = "Under WorkPulse Hybrid Policy, employees can avail up to <strong>2 WFH days per week</strong> with instant manager sync.";
+            }
+
+            setTimeout(() => {
+                chatBox.innerHTML += `
+                    <div class="flex gap-2">
+                        <div class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-[10px] shrink-0">AI</div>
+                        <div class="wf-card bg-white p-3 rounded-2xl rounded-tl-none border border-slate-200 text-slate-700 max-w-[85%]">
+                            ${reply}
+                        </div>
+                    </div>
+                `;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 300);
+        }
+
+        // 11. Custom Non-Blocking Toast Notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                info: 'bg-slate-900 text-white border-slate-700',
+                warning: 'bg-amber-900 text-white border-amber-700'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                info: 'fa-circle-info text-brand-400',
+                warning: 'fa-triangle-exclamation text-amber-400'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `wf-card pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs font-medium animate-fade-in ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
